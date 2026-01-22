@@ -24,7 +24,7 @@ from scipy.stats import skew
 
 # Visualization
 import matplotlib.pyplot as plt
-import plotly.express as px
+import seaborn as sns
 
 # Loading the dataset
 path = kagglehub.dataset_download("uciml/iris")
@@ -91,9 +91,15 @@ Answer:
 Which plot better shows between-species differences, and why?
 """
 
-px.histogram(df, x="PetalWidthCm", nbins=20, title="Histogram of Petal Width", labels={"PetalWidthCm": "Petal Width", "count": "Frequency"})
+plt.hist(df["PetalWidthCm"], bins=20)
+plt.xlabel("Petal Width")
+plt.ylabel("Frequency")
+plt.title("Histogram of Petal Width")
+plt.show()
 
-px.box(df, x = "Species", y="SepalLengthCm", title="Histogram of Sepal Length", labels={"SepalLengthCm": "Sepal Length"})
+sns.boxplot(x="Species",y="SepalLengthCm", data=df)
+plt.title("Sepal Length by Species")
+plt.show()
 
 """### Explanation:
 
@@ -115,12 +121,13 @@ display(skewness)
 print("Positively skewed: ", skewness.idxmax())
 print("Negatively skewed: ", skewness.idxmin())
 
-px.histogram(
-    df,
-    x="PetalLengthCm",
-    facet_col="Species",
-    title="Skewness of Petal Length by Species"
-)
+sns.set(style="whitegrid")
+g = sns.FacetGrid(df, col="Species", height=4, aspect=1)
+g.map(sns.histplot, "PetalLengthCm", bins=15, kde=False, color="skyblue")
+plt.subplots_adjust(top=0.85)
+g.fig.suptitle("Distribution of Petal Length by Species (Skewness)")
+
+plt.show()
 
 skewness = df.groupby("Species")["PetalLengthCm"].apply(skew)
 skewness
@@ -153,9 +160,11 @@ for i in range(100):
     sample_means.append(sample.mean())
 
 # Original Data
-px.histogram(df, x=population, nbins=20, title = "Original Sepal Length Distribution")
+plt.hist(population, bins=20)
+plt.title("Original Sepal Length Distribution")
 
-px.histogram(df, x=sample_means, nbins=20, title = "Sampling Distribution of Mean for Sepal Length (n-20)")
+plt.hist(sample_means, bins=20)
+plt.title("Sampling Distribution of Mean for Sepal Length (n-20)")
 
 """### Explanation:
 
@@ -179,7 +188,13 @@ Scatter plot with best-fit line
 r, p = stats.pearsonr(df["SepalLengthCm"], df["PetalLengthCm"])
 r, p
 
-px.scatter(df, x="SepalLengthCm", y="PetalLengthCm", trendline="ols", title="Sepal Length vs Petal Length")
+sns.regplot(
+    x="SepalLengthCm",
+    y="PetalLengthCm",
+    data=df
+)
+plt.title("Sepal Length vs Petal Length")
+plt.show()
 
 """# 7. Hypothesis Testing: t-Test (2 Groups)
 Test whether Setosa and Versicolor have the same mean petal length
